@@ -1,0 +1,31 @@
+{{!-- TEMPORARY COMPATIBILITY - Archives of the Empire Vol. II, see src/apps/chargen/v2/compat/archives-star-sign.js --}}
+<div class="star-sign-stage">
+    <style>
+        .character-creation-stage#star-sign .star-sign-stage { display: flex; gap: 2rem; width: 100%; flex: 1 1 0; min-height: 0; padding-top: 1rem; }
+        .character-creation-stage#star-sign .sign-controls { flex: 0 0 18rem; display: flex; flex-direction: column; gap: 0.75rem; align-items: stretch; text-align: center; }
+        .character-creation-stage#star-sign .sign-controls p { margin: 0; }
+        .character-creation-stage#star-sign .sign-details { flex: 1; min-height: 0; overflow-y: auto; padding-right: 0.5rem; }
+        .character-creation-stage#star-sign .sign-details h3 { margin: 0 0 0.5rem; }
+        .character-creation-stage#star-sign .sign-details img { float: left; width: 6rem; height: 6rem; margin: 0 1rem 0.5rem 0; border: none; }
+    </style>
+
+    <div class="sign-controls">
+        <p>{{localize "CHARGEN.StageTitle.StarSign"}}</p>
+        {{#unless data.rolled}}
+        <button type="button" data-action="rollStarSign">{{localize "Roll"}}</button>
+        {{else}}
+        <p>{{localize "CHARGEN.StarSign.Choose"}}</p>
+        <select name="sign">
+            {{selectOptions signs selected=data.signId}}
+        </select>
+        {{/unless}}
+    </div>
+
+    <div class="sign-details">
+        {{#if sign}}
+        <h3>{{sign.name}}</h3>
+        <img src="{{sign.img}}">
+        <div class="description">{{{signDescription}}}</div>
+        {{/if}}
+    </div>
+</div>

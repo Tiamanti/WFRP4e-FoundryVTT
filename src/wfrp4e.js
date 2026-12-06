@@ -104,6 +104,7 @@ import {NODE_ENV} from 'process.env';
 import EndeavourJournalSheet from "./sheets/journal/endeavour.js";
 import { MagicUseMessageModel } from "./model/message/magic.js";
 import { WFRP4eCharacterCreation } from "./apps/chargen/v2/character-creation.js";
+import { registerArchivesStarSign } from "./apps/chargen/v2/compat/archives-star-sign.js";
 import { SpeciesModel } from "./model/item/species.js";
 import SpeciesSheet from "./sheets/item/species-sheet.js";
 import { WFRP5eTestMessageModel } from "./model/message/test5e.js";
@@ -285,4 +286,7 @@ Hooks.once("init", function () {
 });
 
 registerHooks()
+// TEMPORARY: Archives of the Empire Vol. II star sign stage for v2 character creation (move into the module).
+// Must run when the system script loads, before the module's own (v1) script does.
+registerArchivesStarSign();
 loadScripts();
