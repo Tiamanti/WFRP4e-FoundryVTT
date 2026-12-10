@@ -32,9 +32,11 @@ export class StarSignStage extends BaseCharacterCreationStage
     // Star sign traits in the module's compendium (same list as the v1 stage)
     static SIGNS = ['piUKD8eK4NDX2XIh', 'XW2NvNanJFFm25kn', '3EtMk8Gu9Qu6Gm0Q', 'tQBZbnYky5Y3gRVa', 'N30wojpqngD5fh8j', '1zd9fisOIIHQc8EG', 'vaYrY4LZL0VcYwh9', 'ZVCxV4ZCFR0uKhCd', '0zR4ad8MoQMSJ99y', 'Hsc3Z7zkvLdUoSC5', 'CQgyORymDpWMnMpg', 'iProkviesGNgdJoA', 'v6aCGTymcoYctvK4', 'CfkoFKpzq1JSJtM3', 'bzkfIM0QME7r5dVA', 'Our332eto9iQSogf', 'TU2lsmbtj5VbtUjC', '41kyo3HcglJVr2vE', 'IuHhCdjjx9hphJlI', 'xjFhIjFcu1i373L1'];
 
-    handleStageArgs()
+    handleStageArgs({characteristics} = {})
     {
+        this.characteristics = characteristics || {};
         this.data.signId = null;
+        this.data.rolledId = null;
         this.data.rolled = false;
         this.data.exp = 0;
     }
@@ -65,9 +67,12 @@ export class StarSignStage extends BaseCharacterCreationStage
         this.signs ??= Promise.all(this.constructor.SIGNS.map(id => warhammer.utility.findItemId(id, "trait")));
         context.signs = Object.fromEntries((await this.signs).filter(s => s).map(s => [s.id, s.name]));
         context.sign = this.data.signId ? await warhammer.utility.findItemId(this.data.signId) : null;
+        context.rolledSign = this.data.rolledId ? context.signs[this.data.rolledId] : null;
+        context.chosenSign = this.data.signId && this.data.signId != this.data.rolledId ? context.signs[this.data.signId] : null;
         if (context.sign)
         {
             context.signDescription = await foundry.applications.ux.TextEditor.implementation.enrichHTML(context.sign.system.description.value, {relativeTo: context.sign});
+            context.characteristicChanges = this._characteristicChanges(context.sign);
         }
         return context;
     }
@@ -84,6 +89,29 @@ export class StarSignStage extends BaseCharacterCreationStage
         return context;
     }
 
+    // Characteristic changes from the sign's effects, applied to the rolled characteristics: "+2 Toughness (30 → 32)"
+    _characteristicChanges(sign)
+    {
+        let config = game.wfrp4e.config;
+        let changes = sign.effects.contents.flatMap(effect => effect.changes ?? effect.system?.changes ?? []);
+        return changes.map(change =>
+        {
+            let key = change.key?.match(/^system\.characteristics\.(\w+)\.initial$/)?.[1];
+            let value = Number(change.value);
+            if (!key || !config.characteristics[key] || !value)
+            {
+                return null;
+            }
+            let current = this.characteristics[key];
+            let text = `${value > 0 ? "+" : "−"}${Math.abs(value)} ${game.i18n.localize(config.characteristics[key])}`;
+            if (current != undefined)
+            {
+                text += ` (${current} → ${current + value})`;
+            }
+            return {text, penalty: value < 0};
+        }).filter(i => i);
+    }
+
     // Rolled: 25 XP, as in the v1 stage
     static async _onRollStarSign()
     {
@@ -94,16 +122,17 @@ export class StarSignStage extends BaseCharacterCreationStage
             return ui.notifications.error(this.error("StarSign").message);
         }
         this.data.signId = sign.id;
+        this.data.rolledId = sign.id;
         this.data.rolled = true;
         this.data.exp = 25;
         this.render({force: true});
     }
 
-    // Chosen instead of the rolled sign: no XP
+    // Chosen instead of the rolled sign: no XP, going back to the rolled sign restores it
     async _chooseSign(id)
     {
         this.data.signId = id;
-        this.data.exp = 0;
+        this.data.exp = id == this.data.rolledId ? 25 : 0;
         this.render({force: true});
     }
 
@@ -125,6 +154,18 @@ export function registerArchivesStarSign()
         {
             return;
         }
+        // Pass the rolled characteristics (initial + advances) to the stage
+        let getArgsForStage = app.getArgsForStage.bind(app);
+        app.getArgsForStage = id =>
+        {
+            if (id != "star-sign")
+            {
+                return getArgsForStage(id);
+            }
+            let characteristics = app.stageResults.attributes?.system?.characteristics || {};
+            return {characteristics: Object.fromEntries(Object.entries(characteristics).map(([key, c]) => [key, (c.initial || 0) + (c.advances || 0)]))};
+        };
+
         app.addStage("star-sign", StarSignStage, {
             dependsOn: ["attributes"],
             order: app.stageOrder.indexOf("attributes") + 1,
