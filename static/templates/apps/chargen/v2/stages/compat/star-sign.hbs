@@ -12,7 +12,7 @@
     <div class="sign-controls">
         <p>{{localize "CHARGEN.StageTitle.StarSign"}}</p>
         {{#unless data.rolled}}
-        <button type="button" data-action="rollStarSign">{{localize "Roll"}}</button>
+        <button type="button" class="chargen-roll" data-action="rollStarSign"><i class="fa-solid fa-dice-d20"></i> {{localize "Roll"}}</button>
         {{else}}
         <p>{{localize "CHARGEN.StarSign.Choose"}}</p>
         <select name="sign">
