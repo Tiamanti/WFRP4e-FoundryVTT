@@ -4,13 +4,25 @@
         .character-creation-stage#star-sign .star-sign-stage { display: flex; gap: 2rem; width: 100%; flex: 1 1 0; min-height: 0; padding-top: 1rem; }
         .character-creation-stage#star-sign .sign-controls { flex: 0 0 18rem; display: flex; flex-direction: column; gap: 0.75rem; align-items: stretch; text-align: center; }
         .character-creation-stage#star-sign .sign-controls p { margin: 0; }
+        .character-creation-stage#star-sign .sign-result { display: flex; flex-direction: column; gap: 0.5rem; font-size: var(--font-size-20); }
         .character-creation-stage#star-sign .sign-details { flex: 1; min-height: 0; overflow-y: auto; padding-right: 0.5rem; }
         .character-creation-stage#star-sign .sign-details h3 { margin: 0 0 0.5rem; }
+        .character-creation-stage#star-sign .sign-details h4 { clear: both; }
+        .character-creation-stage#star-sign .characteristic-changes { margin: 0; font-size: var(--font-size-20); }
+        .character-creation-stage#star-sign .characteristic-changes .penalty { color: #8b1a1a; }
         .character-creation-stage#star-sign .sign-details img { float: left; width: 6rem; height: 6rem; margin: 0 1rem 0.5rem 0; border: none; }
     </style>
 
     <div class="sign-controls">
         <p>{{localize "CHARGEN.StageTitle.StarSign"}}</p>
+        {{#if rolledSign}}
+        <div class="sign-result">
+            <div class="rolled {{#if chosenSign}}inactive{{/if}}"><strong>Rolled: </strong>{{rolledSign}}</div>
+            {{#if chosenSign}}
+            <div class="chosen"><strong>Chosen: </strong>{{chosenSign}}</div>
+            {{/if}}
+        </div>
+        {{/if}}
         {{#unless data.rolled}}
         <button type="button" class="chargen-roll" data-action="rollStarSign"><i class="fa-solid fa-dice-d20"></i> {{localize "Roll"}}</button>
         {{else}}
@@ -26,6 +38,14 @@
         <h3>{{sign.name}}</h3>
         <img src="{{sign.img}}">
         <div class="description">{{{signDescription}}}</div>
+        {{#if characteristicChanges.length}}
+        <h4>{{localize "Characteristics"}}</h4>
+        <ul class="characteristic-changes">
+            {{#each characteristicChanges}}
+            <li {{#if this.penalty}}class="penalty"{{/if}}>{{this.text}}</li>
+            {{/each}}
+        </ul>
+        {{/if}}
         {{/if}}
     </div>
 </div>
