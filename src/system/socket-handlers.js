@@ -29,7 +29,10 @@ export default {
     changeGroupAdvantage: async function (payload) {
         if (game.user.isUniqueGM) {
             let advantage = game.settings.get("wfrp4e", "groupAdvantageValues")
-            advantage.players = payload.players
+            if (Number.isNumeric(payload.players))
+                advantage.players = payload.players
+            if (Number.isNumeric(payload.enemies))
+                advantage.enemies = payload.enemies
             await game.settings.set("wfrp4e", "groupAdvantageValues", advantage);
         }
         return game.settings.get("wfrp4e", "groupAdvantageValues");
