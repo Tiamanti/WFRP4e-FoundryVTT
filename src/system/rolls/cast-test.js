@@ -66,8 +66,8 @@ export default class CastTest extends TestWFRP {
 
     if (this.preData.dispel)
     {
-      this.result.dispel = this.preData.dispel;
-      this.result.dispel.SL *= -1; // Positive dispel SL should show as negative and vice versa
+      this.result.dispel = foundry.utils.deepClone(this.preData.dispel);
+      this.result.dispel.SL = -parseInt(this.preData.dispel.SL); // Positive dispel SL should show as negative and vice versa
     }
 
     let miscastCounter = 0;
@@ -217,6 +217,11 @@ export default class CastTest extends TestWFRP {
     this._handleMiscasts(miscastCounter)
     await this.calculateDamage()
     this.result.slOver = slOver;
+
+    if (this.result.dispel)
+    {
+      this.result.dispel.dispelled = this.result.castOutcome != "success";
+    }
 
     // TODO handle all tooltips (when they are added) in one place
     // TODO Fix weird formatting in tooltips (indenting)
@@ -471,7 +476,12 @@ export default class CastTest extends TestWFRP {
 
   updateDispel(dispelTest)
   {
-    this.preData.dispel = dispelTest.result;
+    // Undo previous dispel, if any
+    if (this.preData.dispel && this.context.dispelComputed)
+    {
+      this.preData.slBonus += parseInt(this.preData.dispel.SL);
+    }
+    this.preData.dispel = foundry.utils.deepClone(dispelTest.result);
     this.preData.roll = Math.trunc(this.result.roll);
     this.context.dispelComputed = false;
     this.roll();

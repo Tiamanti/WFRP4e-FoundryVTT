@@ -1041,6 +1041,8 @@
     "Commands" : "Commands",
     "CHAT.CastSpell" : "Cast {spell}",
     "CHAT.Dispel" : "Dispel",
+    "CHAT.Dispelled" : "Dispelled!",
+    "CHAT.DispelFailed" : "Dispel failed!",
     "CHAT.InvokePrayer" : "Invoke {prayer}",
 
     "ErrorSpeciesSkills" : "Could not add skills for species",
