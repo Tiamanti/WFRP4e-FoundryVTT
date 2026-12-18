@@ -254,10 +254,12 @@ export default class TestWFRP extends WarhammerTestBase {
       }
 
 
-    let baseSL = (Math.floor(target / 10) - Math.floor(this.result.roll / 10));
+    // SL from targets above 100 is only gained through the Tests Above 100% rule
+    let slTarget = Math.min(target, 100);
+    let baseSL = (Math.floor(slTarget / 10) - Math.floor(this.result.roll / 10));
     if (game.settings.get("wfrp4e", "SLMethod") == "dos")
     {
-      baseSL = Math.floor(Math.abs(target - this.result.roll) / 10) * ((target - this.result.roll) < 0 ? -1 : 1);
+      baseSL = Math.floor(Math.abs(slTarget - this.result.roll) / 10) * ((slTarget - this.result.roll) < 0 ? -1 : 1);
     }
     let SL
     if (this.preData.SL == 0)
