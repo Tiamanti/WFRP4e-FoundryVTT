@@ -132,7 +132,7 @@ export default class RollDialog extends WarhammerRollDialogV2 {
 
     _computeAdvantage()
     {
-        if (game.settings.get("wfrp4e", "autoFillAdvantage"))
+        if (game.settings.get("wfrp4e", "autoFillAdvantage") && this.actor.system.status.advantage)
         {
             this.tooltips.start(this);
             if (!game.settings.get("wfrp4e", "homebrew").mooAdvantage)
