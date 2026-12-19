@@ -108,7 +108,7 @@ export class BaseActorModel extends BaseWarhammerActorModel {
         // if (game.user.id != getActiveDocumentOwner(actor)?.id) {
         //     return
         // }
-        if (actor.system.autoCalc.size && game.canvas.ready) {
+        if (actor.system.autoCalc?.size && game.canvas.ready) {
             let tokenData = this.tokenSize();
             if (actor.isToken) 
             {
