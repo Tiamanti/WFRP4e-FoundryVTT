@@ -271,6 +271,16 @@ export default class WFRP_Tables {
     let tableSettings = game.settings.get("wfrp4e", "tableSettings");
     warhammer.utility.log(`Table Settings: `, undefined, tableSettings)
 
+    if (key == "species" && tableSettings.species == "automatic")
+    {
+      let speciesTable = this.getAutomaticSpeciesTable();
+      if (speciesTable)
+      {
+        warhammer.utility.log("Using automatic species table")
+        return speciesTable;
+      }
+    }
+
     // If tableSettings has comma separated ids, return them as columns
     let id = tableSettings[`${key}${column ? "-"+column : ""}`]?.split(",");
     if (id && id.length)
@@ -321,6 +331,53 @@ export default class WFRP_Tables {
     warhammer.utility.log("Find Table returns", undefined, table)
     return table;
 
+  }
+
+  /**
+   * Species table made from all species Items in the world and compendiums. It only exists in memory.
+   * Subspecies and species that can only be chosen (`config.extraSpecies`) are not on it.
+   * 
+   * @returns {RollTable|undefined} undefined if there are no species Items
+   */
+  static getAutomaticSpeciesTable()
+  {
+    let { speciesTableWeights, extraSpecies } = game.wfrp4e.config;
+
+    // World Items are first, so they take precedence over compendium Items with the same key
+    let items = game.items.contents.concat(game.packs.contents.flatMap(p => p.index.contents)).filter(i => i.type == "species" && i.system);
+    let species = {};
+    for (let item of items)
+    {
+      let key = item.system.key || item.name;
+      let isSubspecies = item.system.subspeciesOf?.uuid || item.system.subspeciesOf?.id;
+      if (!isSubspecies && !extraSpecies.includes(key) && !species[key])
+      {
+        species[key] = { item, weight : speciesTableWeights[key] ?? 1 };
+      }
+    }
+
+    if (foundry.utils.isEmpty(species))
+    {
+      return;
+    }
+
+    if (species.human)
+    {
+      let others = Object.keys(species).filter(key => key != "human").reduce((sum, key) => sum + species[key].weight, 0);
+      species.human.weight = Math.max(1, 100 - others);
+    }
+
+    let total = 0;
+    let results = Object.entries(species)
+      .filter(([, { weight }]) => weight > 0)
+      .sort(([, a], [, b]) => b.weight - a.weight || a.item.name.localeCompare(b.item.name))
+      .map(([key, { item, weight }]) => {
+        let range = [total + 1, total + weight];
+        total += weight;
+        return { type : "document", name : item.name, img : item.img, documentUuid : item.uuid, weight, range, flags : { wfrp4e : { species : key } } };
+      });
+
+    return new RollTable.implementation({ name : game.i18n.localize("SETTINGS.TABLE_species"), formula : `1d${total}`, results });
   }
 
   /**

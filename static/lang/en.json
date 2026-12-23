@@ -161,6 +161,7 @@
     "Configure": "Configure",
 
     "SETTINGS.TABLE_species" : "Species",
+    "SETTINGS.TableAutomatic" : "Automatic (all Species Items)",
     "SETTINGS.TABLE_minormis" : "Minor Miscast",
     "SETTINGS.TABLE_majormis" : "Major Miscast",
     "SETTINGS.TABLE_mutatephys" : "Physical Mutation",

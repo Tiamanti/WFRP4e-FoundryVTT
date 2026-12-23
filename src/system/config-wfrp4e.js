@@ -1075,6 +1075,8 @@ WFRP4E.speciesAge = {}
 WFRP4E.speciesHeight = {}
 WFRP4E.speciesCareerReplacements = {}
 WFRP4E.extraSpecies = [];
+// Chance out of 100 on the automatic species table. Species that aren't listed have 1, Humans have what is left
+WFRP4E.speciesTableWeights = { halfling: 4, dwarf: 4 };
 WFRP4E.classTrappings = {}
 WFRP4E.weaponGroupDescriptions = {};
 WFRP4E.reachDescription = {}

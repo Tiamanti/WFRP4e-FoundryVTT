@@ -69,6 +69,11 @@ export default class TableSettings extends WHFormApplication
         let choices = {}
         let tables = game.tables.filter(i => i.getFlag("wfrp4e", "key") == key);
 
+        // Made from the available species Items, see WFRP_Tables.getAutomaticSpeciesTable()
+        if (key == "species")
+        {
+            choices.automatic = game.i18n.localize("SETTINGS.TableAutomatic");
+        }
 
         // Add tables without a column 
         for(let t of tables.filter(i => !i.getFlag("wfrp4e", "column")))

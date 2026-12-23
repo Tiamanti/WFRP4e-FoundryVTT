@@ -35,6 +35,9 @@ export default function () {
 
     SocketHandlers.register(socketHandlers);
 
+    // The automatic species table needs these to tell species and subspecies in compendiums apart
+    game.packs.filter(p => p.index.some(i => i.type == "species")).forEach(p => p.getIndex({fields : ["system.key", "system.subspeciesOf"]}));
+
     Object.defineProperty(game.user, "isUniqueGM", {
       get: function () { return game.user.id == game.users.activeGM.id }
     })
