@@ -60,8 +60,10 @@ export class CareerStage extends BaseCharacterCreationStage
     {
         let context = await super._prepareContext(options);
         context.table = await this.data.table;
+        context.tableResults = context.table?.results.map(r => ({id : r.id, img : r.img, range : r.range, name : this._getCareerName(r)}));
         context.step = this.data.step;
         context.careerChoices = this.data.careerChoices;
+        context.replacements = this.data.replacements.filter(r => !this.data.careerChoices.some(c => c._id == r._id));
         context.selectedCareer = await warhammer.utility.findItemId(this.data.selected ?? "");
         context.manuallyChosen = this.data.manuallyChosen;
         return context;
@@ -97,7 +99,7 @@ export class CareerStage extends BaseCharacterCreationStage
         if (target.dataset.action == "chooseCareer")
         {
             let result = (await this.data.table).results.get(target.dataset.id);
-            career = (await this.findT1Careers(result?.name))[0];
+            career = (await this.findT1Careers(this._getCareerName(result)))[0];
         }
         else 
         {
@@ -160,7 +162,7 @@ export class CareerStage extends BaseCharacterCreationStage
           if (unique)
           {
             let attempts = 0;
-            while (this.data.careerChoices.some(c => c.system.careergroup.value == careerName) && attempts++ < 100)
+            while (this.data.careerChoices.some(c => this._isSameCareer(c.system.careergroup.value, careerName)) && attempts++ < 100)
             {
               careerName = await this.rollCareerName();
             }
@@ -168,17 +170,12 @@ export class CareerStage extends BaseCharacterCreationStage
 
           // Some books that add careers define replacement options, such as (If you roll career X you can use this new career Y (e.g. Soldier to Ironbreaker))
           // If there's a replacement option for a given career, add that replacement career too
-          let replacementOptions = game.wfrp4e.config.speciesCareerReplacements[this.data.species]?.[careerName] || []
-        //   replacementOptions = replacementOptions.concat(game.wfrp4e.config.speciesCareerReplacements[`${this.data.species}-${this.data.subspecies}`]?.[careerName] || [])
+          let replacements = await this.findReplacements(careerName);
     
           let t1Careers = await this.findT1Careers(careerName)
           
           this.data.careerChoices = this.data.careerChoices.concat(t1Careers);
-          if (replacementOptions.length > 0)
-          {
-            let replacements = await this.findT1Careers(replacementOptions)
-            this.data.replacements = this.data.replacements.concat(replacements)
-          }
+          this.data.replacements = this.data.replacements.concat(replacements.filter(r => !this.data.replacements.some(i => i._id == r._id)));
     
           this.updateMessage("Rolled", {rolled : t1Careers.map(i => i.name).join(", ")})
         }
@@ -200,7 +197,60 @@ export class CareerStage extends BaseCharacterCreationStage
 
   async rollCareerName()
   {
-    return (await this.rollCareerTable()).results[0].name;
+    return this._getCareerName((await this.rollCareerTable()).results[0]);
+  }
+
+  // Some career tables only have the career's name as a link in the description
+  _getCareerName(result)
+  {
+    return result?.name || game.wfrp4e.utility.extractLinkLabel(result?.description);
+  }
+
+  // Books don't always agree on case, spaces and punctuation (e.g. Ironbreaker and Iron Breaker, or curly apostrophes)
+  _isSameCareer(a, b)
+  {
+    let simplify = (name) => (name || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    return !!simplify(a) && simplify(a) == simplify(b);
+  }
+
+  /**
+   * Replacements are configured by species key (dwarf), and by species and subspecies key (human-nordlander)
+   */
+  async _getReplacementKeys()
+  {
+    let key = this.data.species.system.key;
+    let parent = await this.data.species.system.subspeciesOf?.document;
+    return parent ? [parent.system.key, `${parent.system.key}-${key}`] : [key];
+  }
+
+  /**
+   * Find the T1 items of the careers that can replace the given career for this species
+   *
+   * @param {String} careerName Name of the career being replaced
+   */
+  async findReplacements(careerName)
+  {
+    let names = (await this._getReplacementKeys()).flatMap(key =>
+      Object.entries(game.wfrp4e.config.speciesCareerReplacements[key] || {})
+        .filter(([career]) => this._isSameCareer(career, careerName))
+        .flatMap(([, replacements]) => replacements));
+
+    let replacements = [];
+    for (let name of names)
+    {
+      // A replacement is optional, so a missing one shouldn't prevent the rolled career from being used
+      let career = await this._findT1Career(name);
+      if (career)
+        replacements.push(career);
+      else
+        console.warn(`WFRP4e | Replacement career "${name}" for "${careerName}" could not be found`);
+    }
+    return replacements;
+  }
+
+  async _findT1Career(careerName)
+  {
+    return (await this.data.careers).find(c => c.system.level.value == 1 && this._isSameCareer(c.system.careergroup.value, careerName));
   }
       
     /**
@@ -211,19 +261,11 @@ export class CareerStage extends BaseCharacterCreationStage
    */
     async findT1Careers(careerNames) {
 
-        let careers = await this.data.careers
-        let careersFound = [];
-        
         if (typeof careerNames == "string")
           careerNames = [careerNames];
     
-        // Find the tier 1 rank that corresponds with the career name
-        for (let c of careers) {
-          if (careerNames.includes(c.system.careergroup.value) && c.system.level.value == 1)
-            careersFound.push(c);
-          if (careersFound.length == careerNames.length)
-            break;
-        }
+        // Find the tier 1 rank that corresponds with each career name
+        let careersFound = (await Promise.all(careerNames.map(name => this._findT1Career(name)))).filter(c => c);
     
         if (careerNames.length != careersFound.length)
           throw this.error("CareerItems", {num : careerNames.length - careersFound.length, careers : careerNames.toString()})
@@ -232,7 +274,7 @@ export class CareerStage extends BaseCharacterCreationStage
 
     _computeXP()
     {
-      if (!this.data.manuallyAdded.includes(this.data.selected) && (!this.data.manuallyChosen || this.data.careerChoices.find(i => i._id == this.data.selected)))
+      if (!this.data.manuallyAdded.includes(this.data.selected) && (!this.data.manuallyChosen || this.data.careerChoices.concat(this.data.replacements).find(i => i._id == this.data.selected)))
       {
         return this.data.xp;
       }
@@ -277,8 +319,8 @@ export class CareerStage extends BaseCharacterCreationStage
         }
         // let career = await fromUuid(uuid);
         this.data.manuallyChosen = id;
-        let result = (await this.data.table).results.get(id);
-        let t1Career = (await this.findT1Careers(result.name))[0];
+        let careerName = this._getCareerName((await this.data.table).results.get(id));
+        let t1Career = (await this.findT1Careers(careerName))[0];
 
         this.data.selected = t1Career?._id;
 
@@ -293,7 +335,7 @@ export class CareerStage extends BaseCharacterCreationStage
 
         if (!t1Career)
         {
-            throw this.error("CareerItem", {career: result.name});
+            throw this.error("CareerItem", {career: careerName});
         }
         else 
         {
