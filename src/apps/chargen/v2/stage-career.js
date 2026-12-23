@@ -21,7 +21,7 @@ export class CareerStage extends BaseCharacterCreationStage
         };
 
     static PARTS = {
-        career : {template : "systems/wfrp4e/templates/apps/chargen/v2/stages/career.hbs", scrollable: [".table-content"]},
+        career : {template : "systems/wfrp4e/templates/apps/chargen/v2/stages/career.hbs", scrollable: [".table-content", ".careers-rolled"]},
         result : {
           template : "systems/wfrp4e/templates/apps/chargen/v2/stage-result.hbs"
         }

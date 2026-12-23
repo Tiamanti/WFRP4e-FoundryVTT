@@ -20,7 +20,7 @@ export class SpeciesStage extends BaseCharacterCreationStage
         };
 
     static PARTS = {
-        species : {template : "systems/wfrp4e/templates/apps/chargen/v2/stages/species.hbs"},
+        species : {template : "systems/wfrp4e/templates/apps/chargen/v2/stages/species.hbs", scrollable: ["", ".species-roll", ".subspecies", ".species-card"]},
         result : {
             template : "systems/wfrp4e/templates/apps/chargen/v2/stage-result.hbs"
           }

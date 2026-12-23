@@ -980,3 +980,179 @@
         }
     }
 }
+
+/* ---------------------------------------- */
+/*  Smaller windows                         */
+/*  Foundry supports 1024x768 and up        */
+/* ---------------------------------------- */
+
+@media (max-width: 1800px), (max-height: 900px) {
+    .warhammer.character-creation.staged {
+        gap: 0.5rem;
+        padding: 0 1rem;
+
+        .stages {
+            flex-basis: 3.5rem;
+            padding-right: 2.5rem; // Close button
+        }
+
+        .form-footer {
+            flex-basis: 3.75rem;
+        }
+
+        .character-creation-stage {
+            padding: 0 1rem;
+
+            > [data-application-part=result] {
+                flex: 0 0 auto;
+                padding: 0.25rem 0;
+            }
+
+            .chargen-option .details p {
+                margin: 0;
+            }
+
+            // Everything in one row, each column scrolls on its own if it has to
+            &#species {
+                [data-application-part=species] {
+                    flex-wrap: nowrap;
+                    gap: 1.5rem;
+                    overflow: hidden;
+                    padding: 0.5rem 0;
+
+                    .species-roll,
+                    .subspecies {
+                        gap: 0.5rem;
+                    }
+                    > * {
+                        max-height: 100%;
+                        overflow-y: auto;
+                    }
+                }
+
+                .statistics.species-card {
+                    flex: 0 1 52rem;
+                }
+
+                .species-art {
+                    flex: 0 1 18rem;
+                    min-width: 0;
+                    height: auto;
+                    aspect-ratio: 2 / 3;
+                    // Without art, the space is better used by the species card
+                    &:not(:has(img)) {
+                        display: none;
+                    }
+                }
+            }
+
+            &#career [data-application-part=career] {
+                gap: 1.5rem;
+                padding-top: 0.5rem;
+                .careers-rolled .career-list {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+                    max-width: 32rem;
+                    .chargen-option {
+                        justify-content: flex-start;
+                        .details {
+                            text-align: left;
+                        }
+                    }
+                }
+            }
+
+            &#skills-talents {
+                .talents {
+                    padding-top: 0.5rem;
+                }
+                .talent-list {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+                    gap: 0.25rem 0.5rem;
+                }
+                .talents .chargen-option {
+                    justify-content: flex-start;
+                    .details {
+                        text-align: left;
+                    }
+                }
+                .skills .species {
+                    margin: 0.5rem 0;
+                }
+                .skills .drag-list {
+                    margin: 0.25rem;
+                }
+            }
+        }
+    }
+}
+
+@media (max-width: 1340px) {
+    .warhammer.character-creation.staged {
+
+        [data-application-part=stages] button {
+            padding: 0 0.25rem;
+        }
+
+        .character-creation-stage {
+
+            h3 {
+                font-size: var(--font-size-24);
+            }
+
+            &#species {
+                [data-application-part=species] {
+                    gap: 1rem;
+                }
+                .species-list {
+                    font-size: var(--font-size-16);
+                }
+                .subspecies {
+                    flex: 0 1 auto;
+                    max-width: 13rem;
+                }
+                .species-art {
+                    display: none;
+                }
+                .statistics.species-card {
+                    gap: 0.75rem;
+                    h3 {
+                        font-size: var(--font-size-28);
+                    }
+                    .characteristics-strip td {
+                        font-size: var(--font-size-14);
+                    }
+                    .traits {
+                        gap: 1rem;
+                        .skills ul {
+                            columns: 2 9rem;
+                        }
+                    }
+                }
+            }
+
+            &#career [data-application-part=career] {
+                gap: 1rem;
+                font-size: var(--font-size-16);
+                .table-content .chargen-option .details {
+                    gap: 0.75rem;
+                }
+                .career-details .wfrp4e-embed.career table {
+                    th, td {
+                        font-size: var(--font-size-13);
+                    }
+                }
+            }
+
+            &#skills-talents [data-application-part=skillsTalents] {
+                gap: 1rem;
+                font-size: var(--font-size-16);
+            }
+
+            &#trappings [data-application-part=trappings] {
+                gap: 1rem;
+            }
+        }
+    }
+}
